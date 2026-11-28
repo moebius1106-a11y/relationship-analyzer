@@ -1,5 +1,4 @@
 import json
-import os
 import sqlite3
 from datetime import datetime
 import pandas as pd
@@ -26,6 +25,36 @@ except ImportError:
 高風險關鍵字 = [
     "不想活", "想死", "輕生", "自殺", "自殘", "傷害自己",
     "打人", "動手", "威脅", "跟蹤", "崩潰", "撐不住"
+]
+
+燈號樣式表 = {
+    "綠燈": {
+        "bg": "#DCFCE7",
+        "border": "#16A34A",
+        "text": "#14532D",
+        "badge": "🟢 綠燈（節奏平穩）",
+        "desc": "目前互動節奏與情緒狀態相對穩定，可依自然步調溫和回應。",
+    },
+    "黃燈": {
+        "bg": "#FEF9C3",
+        "border": "#CA8A04",
+        "text": "#713F12",
+        "badge": "🟡 黃燈（留意留白與情緒）",
+        "desc": "存在時間留白、疲憊或模糊感受，建議先降溫與校準期待，避免衝動出招。",
+    },
+    "紅燈": {
+        "bg": "#FEE2E2",
+        "border": "#DC2626",
+        "text": "#7F1D1D",
+        "badge": "🔴 紅燈（暫停衝動與高風險警戒）",
+        "desc": "情緒強度偏高或出現高風險訊號，請先暫停即時傳訊與追問，必要時尋求專業協助。",
+    },
+}
+
+外部命理查詢連結 = [
+    ("🔮 星盤查詢（占星之門）", "https://astrodoor.cc/horoscope.jsp"),
+    ("🌙 占星護理／月亮星座（AstroFox）", "https://astrofox.ai/moon-sign"),
+    ("📜 紫微命盤查詢（科技紫微 Click108）", "https://www.click108.com.tw/unit001/free-ziwei/index.php?Vender=GoogleSRC_25-1-free-001&utm_source=GoogleSRC&utm_medium=GoogleSRC&utm_campaign=free&gad_source=1&gad_campaignid=19120518219&gbraid=0AAAAADwkuLIOwfirQPBf0SypIy6MZNsUk&gclid=CjwKCAiAlKrYBhBuEiwA4o3xowuMX9MDp4Knj0FLrPz4NWWKsTlkAJS_Z7iyQjr7j9PuSDddnjDMdRoC74kQAvD_BwE"),
 ]
 
 def 初始化資料庫():
@@ -85,8 +114,124 @@ def 查詢歷史紀錄() -> list[dict]:
     連線.close()
     return 結果
 
+def 渲染紅綠燈卡片(燈號: str):
+    cfg = 燈號樣式表.get(燈號, 燈號樣式表["黃燈"])
+    st.markdown(
+        f"""
+        <div class="traffic-card" style="background:{cfg['bg']};border-left:6px solid {cfg['border']};color:{cfg['text']};">
+          <div class="traffic-label">互動紅綠燈</div>
+          <div class="traffic-value">{cfg['badge']}</div>
+          <div class="traffic-desc">{cfg['desc']}</div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+def 渲染可橫向滑動指標圖表(八大指標: dict):
+    df = pd.DataFrame({"分數": list(八大指標.values())}, index=list(八大指標.keys()))
+    st.markdown('<div class="h-scroll-chart">', unsafe_allow_html=True)
+    st.bar_chart(df, width=760, height=300)
+    st.markdown('</div>', unsafe_allow_html=True)
+
+def 渲染外部查詢連結():
+    items_html = "".join(
+        f'<a class="ref-link-chip" href="{url}" target="_blank" rel="noopener noreferrer">{label} ↗</a>'
+        for label, url in 外部命理查詢連結
+    )
+    st.markdown(
+        f"""
+        <div class="ref-links-box">
+          <div class="ref-links-title">外部排盤與命理查詢入口（開啟新分頁，僅作輔助參考）：</div>
+          <div class="ref-links-wrap">{items_html}</div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
 初始化資料庫()
 st.set_page_config(page_title="男女關係互動分析輔助系統（全中文版）", page_icon="🌿", layout="wide")
+
+st.markdown(
+    """
+    <style>
+      .stApp { background-color: #FFFFFF !important; color: #1E293B !important; }
+      [data-testid="stSidebar"] { background-color: #F8FAFC !important; }
+      .traffic-card {
+        padding: 14px 16px;
+        border-radius: 12px;
+        margin: 8px 0 14px 0;
+      }
+      .traffic-label { font-size: 0.85rem; opacity: 0.85; font-weight: 600; }
+      .traffic-value { font-size: 1.35rem; font-weight: 700; margin: 4px 0; }
+      .traffic-desc { font-size: 0.92rem; line-height: 1.45; }
+      .h-scroll-chart {
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 6px;
+      }
+      .ref-links-box {
+        background: #F8FAFC;
+        border: 1px solid #E2E8F0;
+        border-radius: 10px;
+        padding: 10px 12px;
+        margin-bottom: 12px;
+      }
+      .ref-links-title {
+        font-size: 0.88rem;
+        font-weight: 600;
+        color: #334155;
+        margin-bottom: 8px;
+      }
+      .ref-links-wrap {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .ref-link-chip {
+        display: inline-block;
+        padding: 6px 12px;
+        border-radius: 8px;
+        background: #EFF6FF;
+        border: 1px solid #BFDBFE;
+        color: #1D4ED8 !important;
+        text-decoration: none !important;
+        font-size: 0.88rem;
+        font-weight: 500;
+      }
+      .ref-link-chip:hover {
+        background: #DBEAFE;
+      }
+      @media (max-width: 768px) {
+        h1, [data-testid="stHeading"] h1 {
+          font-size: 1.3rem !important;
+          line-height: 1.35 !important;
+          margin-bottom: 0.5rem !important;
+        }
+        .block-container { padding: 0.9rem 0.8rem 4rem 0.8rem !important; }
+        [data-testid="column"] {
+          width: 100% !important;
+          flex: 1 1 100% !important;
+          min-width: 100% !important;
+        }
+        .stButton > button, .stDownloadButton > button {
+          width: 100% !important;
+          min-height: 44px;
+          font-size: 1rem !important;
+        }
+        textarea, input, select { font-size: 16px !important; }
+        .traffic-value { font-size: 1.15rem; }
+        .ref-link-chip {
+          width: 100%;
+          text-align: center;
+          padding: 9px 12px;
+        }
+      }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
 st.title("🌿 男女關係互動分析輔助系統（全中文版）")
 st.info("安全聲明：本系統為「互動分析與情緒梳理輔助工具」，非醫療診斷或心理治療。若遇高風險情緒或安全疑慮，請優先尋求專業醫師、諮商心理師或求助專線協助。")
 
@@ -120,6 +265,7 @@ with 分頁_分析:
             八大指標[name] = st.slider(name, 1, 5, 3, key=f"m_{i}")
 
     with st.expander("選填人格／命理特徵（可留空）", expanded=False):
+        渲染外部查詢連結()
         紫微 = st.text_input("紫微斗數")
         占星 = st.text_input("西洋占星")
         八字 = st.text_input("八字干支")
@@ -144,8 +290,8 @@ with 分頁_分析:
         )
         if 高風險:
             st.error("偵測到高強度情緒或安全風險：請先暫停分析並確保自身安全，必要時聯繫專業醫師、諮商心理師或求助專線協助。")
-        st.metric("互動紅綠燈", 燈號)
-        st.bar_chart(pd.DataFrame({"分數": list(八大指標.values())}, index=list(八大指標.keys())))
+        渲染紅綠燈卡片(燈號)
+        渲染可橫向滑動指標圖表(八大指標)
         st.text_area("記事本快照（可直接複製）", value=快照, height=220)
         if 寫入歷史:
             編號 = 儲存分析紀錄(關係代號.strip() or "未命名", 互動階段, 燈號, 情緒強度, 未回時長, 八大指標, 快照)

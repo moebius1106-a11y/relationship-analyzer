@@ -53,8 +53,11 @@ except ImportError:
 
 外部命理查詢連結 = [
     ("🔮 星盤查詢（占星之門）", "https://astrodoor.cc/horoscope.jsp"),
-    ("🌙 占星護理／月亮星座（AstroFox）", "https://astrofox.ai/moon-sign"),
+    ("🦊 占星狐狸（月亮星座）", "https://astrofox.ai/moon-sign"),
     ("📜 紫微命盤查詢（科技紫微 Click108）", "https://www.click108.com.tw/unit001/free-ziwei/index.php?Vender=GoogleSRC_25-1-free-001&utm_source=GoogleSRC&utm_medium=GoogleSRC&utm_campaign=free&gad_source=1&gad_campaignid=19120518219&gbraid=0AAAAADwkuLIOwfirQPBf0SypIy6MZNsUk&gclid=CjwKCAiAlKrYBhBuEiwA4o3xowuMX9MDp4Knj0FLrPz4NWWKsTlkAJS_Z7iyQjr7j9PuSDddnjDMdRoC74kQAvD_BwE"),
+    ("🔢 生命靈數查詢（HaloEpoch）", "https://app.haloepoch.com/pages/life-path-number/"),
+    ("✍️ 姓名學分析（GodsBirth）", "https://gods-birth.com/name-analysis/"),
+    ("☯️ 八字干支查詢（Ba-Zi AI）", "https://www.ba-zi.ai/zh-TW/blog/tian-gan-di-zhi"),
 ]
 
 def 初始化資料庫():
@@ -149,7 +152,7 @@ def 渲染外部查詢連結():
     )
 
 初始化資料庫()
-st.set_page_config(page_title="男女關係互動分析輔助系統（全中文版）", page_icon="🌿", layout="wide")
+st.set_page_config(page_title="男女關係互動分析輔助系統", page_icon="🌿", layout="wide")
 
 st.markdown(
     """
@@ -232,7 +235,7 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-st.title("🌿 男女關係互動分析輔助系統（全中文版）")
+st.title("🌿 男女關係互動分析輔助系統")
 st.info("安全聲明：本系統為「互動分析與情緒梳理輔助工具」，非醫療診斷或心理治療。若遇高風險情緒或安全疑慮，請優先尋求專業醫師、諮商心理師或求助專線協助。")
 
 分頁_分析, 分頁_歷史 = st.tabs(["📊 互動分析與甜度回覆", "🗂️ 歷史紀錄與前後對比"])
